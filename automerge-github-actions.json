@@ -13,7 +13,6 @@
       "description": "Automerge trusted actions sooner",
       "matchManagers": ["github-actions"],
       "matchPackageNames": [
-        "/^bjw-s-labs\//",
         "/^actions\//"
       ],
       "automerge": true,
