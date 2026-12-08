@@ -5,7 +5,7 @@
       "matchManagers": ["github-actions"],
       "automerge": true,
       "automergeType": "branch",
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchUpdateTypes": ["patch"],
       "minimumReleaseAge": "3 days",
       "ignoreTests": true
     },
@@ -13,12 +13,11 @@
       "description": "Automerge trusted actions sooner",
       "matchManagers": ["github-actions"],
       "matchPackageNames": [
-        "/^bjw-s-labs\//",
         "/^actions\//"
       ],
       "automerge": true,
       "automergeType": "branch",
-      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchUpdateTypes": ["patch", "digest"],
       "minimumReleaseAge": "1 minute",
       "ignoreTests": true
     }

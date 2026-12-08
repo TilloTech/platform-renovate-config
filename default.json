@@ -1,24 +1,191 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Tillo platform Renovate defaults. Extend a released version, e.g. github>TilloTech/platform-renovate-config#v1.0.0 (see README).",
   "extends": [
     "config:recommended",
     "docker:enableMajor",
     "helpers:pinGitHubActionDigests",
-    "github>bjw-s/renovate-config:custom-managers.json5",
-    "github>bjw-s/renovate-config:automerge-github-actions",
-    "github>bjw-s/renovate-config:commit-message",
-    "github>bjw-s/renovate-config:pr-labels",
     ":dependencyDashboard",
     ":disableRateLimiting",
     ":enablePreCommit"
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Process annotated dependencies. A comment such as '# renovate: datasource=github-releases depName=k3s-io/k3s' on the line above 'k3s_release_version: &version v1.29.0+k3s1' (also helm: 'datasource=helm depName=cilium repository=https://helm.cilium.io', docker: 'datasource=docker depName=ghcr.io/siderolabs/kubelet' above 'KUBERNETES_VERSION=v1.31.1') makes Renovate track that value.",
+      "managerFilePatterns": [
+        "/\\.env$/",
+        "/\\.sh$/",
+        "/\\.ya?ml(\\.j2)?$/"
+      ],
+      "matchStrings": [
+        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "{{{datasource}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Process raw GitHub URLs, e.g. https://raw.githubusercontent.com/external-secrets/external-secrets/v0.9.11/docs/snippets/dashboard.json",
+      "managerFilePatterns": [
+        "/\\.env$/",
+        "/\\.sh$/",
+        "/\\.ya?ml(\\.j2)?$/"
+      ],
+      "matchStrings": [
+        "https:\\/\\/raw.githubusercontent.com\\/(?<depName>\\S+?\\/\\S+?)\\/(?<currentValue>(v|\\d)\\S+?)\\/\\S+"
+      ],
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "semanticCommitType": "feat",
+      "commitMessageTopic": "{{depName}}",
+      "commitMessagePrefix": "{{semanticCommitType}}({{semanticCommitScope}})!:",
+      "commitMessageExtra": "( {{currentVersion}} ➔ {{newVersion}} )",
+      "commitMessageSuffix": ""
+    },
+    {
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "semanticCommitType": "feat",
+      "commitMessageTopic": "{{depName}}",
+      "commitMessageExtra": "( {{currentVersion}} ➔ {{newVersion}} )",
+      "commitMessageSuffix": ""
+    },
+    {
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "semanticCommitType": "fix",
+      "commitMessageTopic": "{{depName}}",
+      "commitMessageExtra": "( {{currentVersion}} ➔ {{newVersion}} )",
+      "commitMessageSuffix": ""
+    },
+    {
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "semanticCommitType": "chore",
+      "commitMessageTopic": "{{depName}}",
+      "commitMessageExtra": "( {{currentDigestShort}} ➔ {{newDigestShort}} )",
+      "commitMessageSuffix": ""
+    },
+    {
+      "matchDatasources": [
+        "docker"
+      ],
+      "semanticCommitScope": "container"
+    },
+    {
+      "matchDatasources": [
+        "helm"
+      ],
+      "semanticCommitScope": "helm"
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "semanticCommitType": "ci",
+      "semanticCommitScope": "github-action"
+    },
+    {
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "type/major"
+      ]
+    },
+    {
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "addLabels": [
+        "type/minor"
+      ]
+    },
+    {
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "addLabels": [
+        "type/patch"
+      ]
+    },
+    {
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "addLabels": [
+        "type/digest"
+      ]
+    },
+    {
+      "matchDatasources": [
+        "helm"
+      ],
+      "addLabels": [
+        "renovate/helm"
+      ]
+    },
+    {
+      "matchDatasources": [
+        "docker"
+      ],
+      "addLabels": [
+        "renovate/container"
+      ]
+    },
+    {
+      "matchDatasources": [
+        "galaxy",
+        "galaxy-collection"
+      ],
+      "addLabels": [
+        "renovate/ansible"
+      ]
+    },
+    {
+      "matchDatasources": [
+        "terraform-provider"
+      ],
+      "addLabels": [
+        "renovate/terraform"
+      ]
+    },
+    {
+      "matchDatasources": [
+        "github-releases",
+        "github-tags"
+      ],
+      "addLabels": [
+        "renovate/github-release"
+      ]
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "addLabels": [
+        "renovate/github-action"
+      ]
+    }
+  ],
   "timezone": "Europe/Amsterdam",
-  "dependencyDashboardTitle": "Renovate Dashboard",
   "suppressNotifications": [
     "prEditedNotification",
     "prIgnoreNotification"
   ],
   "commitBodyTable": true,
   "rebaseWhen": "auto",
-  "platformCommit": "enabled"
+  "platformCommit": "enabled",
+  "dependencyDashboard": {
+    "title": "Renovate Dashboard"
+  }
 }
